@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wortkreuz</title>
+<style>
+:root { color-scheme: light; color: #111; background: #fff; --link: #003366; --visited: #45206f; --focus: #003366; }
+* { box-sizing: border-box; }
+body { font: 1.125rem/1.5 system-ui, sans-serif; max-width: 46rem; margin: 1rem auto; padding: 0 1rem; overflow-wrap: anywhere; }
+h1 { font-size: 1.65rem; }
+h2 { font-size: 1.35rem; margin-top: 1.5em; }
+h3 { font-size: 1.125rem; margin: .75em 0 .25em; }
+p { margin: .75em 0; }
+a { color: var(--link); text-decoration: underline; text-underline-offset: .15em; }
+a:visited { color: var(--visited); }
+nav ul { display: flex; flex-wrap: wrap; gap: .15rem 1rem; padding-left: 1.5rem; margin: 0; }
+a, button, input { min-height: 44px; min-width: 44px; max-width: 100%; }
+a { display: inline-flex; align-items: center; padding: .3rem .1rem; }
+a[aria-current="page"] { font-weight: 700; }
+label { display: block; }
+input, button { font: inherit; padding: .4rem .5rem; background: #fff; color: #111; border: 2px solid #222; border-radius: 0; }
+input { font-family: monospace; }
+input::placeholder { color: #333; opacity: 1; }
+input[aria-invalid="true"] { border-style: dashed; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+#fragen:focus, #auswahl:focus { outline: 3px solid var(--focus); outline-offset: 3px; }
+#questions { padding-left: 1.8rem; }
+#questions li { margin-bottom: 1.2rem; }
+.actions { display: flex; align-items: baseline; flex-wrap: wrap; gap: .7rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (prefers-color-scheme: dark) {
+ :root { color-scheme: dark; color: #fff; background: #111; --link: #c3e1ff; --visited: #e4caff; --focus: #fff; }
+ input, button { color: #fff; background: #111; border-color: #fff; }
+ input::placeholder { color: #ddd; }
+}
+@media (forced-colors: active) {
+ :focus-visible, #fragen:focus, #auswahl:focus { outline-color: Highlight; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Kreuzworträtsel</h1>
+<a href="#fragen">Zur aktuellen Fragenliste springen</a>
+<nav aria-labelledby="auswahl">
+<h2 id="auswahl" tabindex="-1">Rätsel auswählen</h2>
+<div id="puzzle-links"></div>
+</nav>
+<section aria-labelledby="fragen">
+<h2 id="fragen" tabindex="-1">Fragen</h2>
+<p id="help">Gib deine Antworten direkt ein. Gemeinsame Buchstaben werden automatisch übernommen. Unterstriche bedeuten leere Stellen. Ä, Ö, Ü und ß werden als AE, OE, UE und SS eingetragen. Mit Tab gehst du zur nächsten Frage. Beim Wechsel in ein Antwortfeld wird der bisherige Inhalt ausgewählt. Mit Pfeiltasten kannst du eine einzelne Position ändern.</p>
+<ol id="questions"></ol>
+<button type="button" id="check">Prüfen</button>
+<p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="actions">
+<button type="button" id="reset">Rätsel leeren</button>
+<a href="#auswahl">Zurück zur Rätselauswahl</a>
+</div>
+</section>
+<noscript>Bitte aktiviere JavaScript, um das Rätsel zu lösen.</noscript>
+</main>
+<script>
+const puzzles = [{"id":0,"title":"Alltagswissen","level":"Leicht","entries":[{"answer":"KALENDER","clue":"Zeigt Tage, Wochen und Monate an.","row":0,"col":3,"dir":"v"},{"answer":"RADIO","clue":"Gerät zum Empfang von Hörfunksendungen.","row":0,"col":6,"dir":"h"},{"answer":"REGENSCHIRM","clue":"Schützt vor Niederschlag.","row":0,"col":6,"dir":"v"},{"answer":"TASSE","clue":"Gefäß mit Henkel für Tee oder Kaffee.","row":1,"col":2,"dir":"h"},{"answer":"SCHLUESSEL","clue":"Damit öffnet man ein Schloss.","row":2,"col":8,"dir":"v"},{"answer":"KERZE","clue":"Wachs mit einem Docht.","row":3,"col":2,"dir":"h"},{"answer":"BESEN","clue":"Damit kehrt man den Boden.","row":4,"col":10,"dir":"v"},{"answer":"BUTTER","clue":"Streichfett aus Milchrahm.","row":6,"col":1,"dir":"v"},{"answer":"UHR","clue":"Sie zeigt die Zeit an.","row":7,"col":1,"dir":"h"},{"answer":"KISSEN","clue":"Darauf ruht der Kopf im Bett.","row":8,"col":5,"dir":"h"},{"answer":"LAMPE","clue":"Spendet künstliches Licht.","row":10,"col":4,"dir":"h"},{"answer":"BROT","clue":"Gebäck aus Mehl, Wasser und meist Hefe.","row":11,"col":0,"dir":"h"}]},{"id":1,"title":"Österreich","level":"Mittel","entries":[{"answer":"ALPEN","clue":"Großes Gebirge in Mitteleuropa.","row":0,"col":4,"dir":"v"},{"answer":"PRATER","clue":"Wiener Erholungsgebiet mit Riesenrad.","row":0,"col":7,"dir":"v"},{"answer":"WALZER","clue":"Tanz im Dreivierteltakt.","row":1,"col":2,"dir":"h"},{"answer":"MELK","clue":"Niederösterreichische Stadt mit berühmtem Benediktinerstift.","row":1,"col":11,"dir":"v"},{"answer":"DONAU","clue":"Fluss, der durch Wien und Linz fließt.","row":3,"col":1,"dir":"v"},{"answer":"TIROL","clue":"Bundesland mit der Hauptstadt Innsbruck.","row":3,"col":7,"dir":"h"},{"answer":"BODENSEE","clue":"See, an den Vorarlberg grenzt.","row":4,"col":0,"dir":"h"},{"answer":"SALZBURG","clue":"Geburtsstadt von Wolfgang Amadeus Mozart.","row":4,"col":5,"dir":"v"},{"answer":"MARILLE","clue":"Österreichischer Ausdruck für Aprikose.","row":6,"col":0,"dir":"h"},{"answer":"LINZ","clue":"Hauptstadt von Oberösterreich.","row":8,"col":8,"dir":"v"},{"answer":"WACHAU","clue":"Weinbaugebiet entlang der Donau zwischen Melk und Krems.","row":9,"col":0,"dir":"h"},{"answer":"GRAZ","clue":"Hauptstadt der Steiermark.","row":11,"col":5,"dir":"h"}]},{"id":2,"title":"Natur & Tiere","level":"Leicht","entries":[{"answer":"WALD","clue":"Gebiet mit vielen Bäumen.","row":0,"col":4,"dir":"h"},{"answer":"WAL","clue":"Sehr großes Meeressäugetier.","row":0,"col":4,"dir":"v"},{"answer":"LAVENDEL","clue":"Duftende Pflanze mit meist violetten Blüten.","row":0,"col":6,"dir":"v"},{"answer":"BIENE","clue":"Insekt, das unter anderem Honig produziert.","row":0,"col":10,"dir":"v"},{"answer":"EICHE","clue":"Laubbaum, der Eicheln trägt.","row":1,"col":1,"dir":"v"},{"answer":"IGEL","clue":"Kleines Säugetier mit Stacheln.","row":2,"col":1,"dir":"h"},{"answer":"FUCHS","clue":"Wildtier mit rotem Fell und buschigem Schwanz.","row":2,"col":8,"dir":"v"},{"answer":"SCHNECKE","clue":"Weichtier, häufig mit spiraligem Haus.","row":4,"col":3,"dir":"h"},{"answer":"SEE","clue":"Stehendes Gewässer im Landesinneren.","row":5,"col":0,"dir":"h"},{"answer":"AMEISE","clue":"Staatenbildendes Insekt, das oft auf Straßen unterwegs ist.","row":6,"col":4,"dir":"h"},{"answer":"ADLER","clue":"Großer Greifvogel mit scharfem Blick.","row":6,"col":4,"dir":"v"},{"answer":"OTTER","clue":"Marderart, die gut schwimmt.","row":10,"col":0,"dir":"h"}]},{"id":3,"title":"Wissenschaft","level":"Schwer","entries":[{"answer":"LINSE","clue":"Durchsichtiges optisches Bauelement, das Licht bündelt oder streut.","row":0,"col":1,"dir":"v"},{"answer":"ION","clue":"Elektrisch geladenes Atom oder Molekül.","row":0,"col":3,"dir":"v"},{"answer":"ISOTOP","clue":"Variante eines Elements mit anderer Neutronenzahl.","row":1,"col":1,"dir":"h"},{"answer":"PRISMA","clue":"Optischer Körper, der weißes Licht in Spektralfarben zerlegen kann.","row":1,"col":6,"dir":"v"},{"answer":"KELVIN","clue":"SI-Einheit der thermodynamischen Temperatur.","row":2,"col":8,"dir":"v"},{"answer":"FOSSIL","clue":"Erhaltener Überrest oder Abdruck eines früheren Lebewesens.","row":4,"col":3,"dir":"h"},{"answer":"VAKUUM","clue":"Raum mit sehr geringem Druck.","row":5,"col":2,"dir":"v"},{"answer":"ENZYM","clue":"Biologischer Katalysator.","row":5,"col":10,"dir":"v"},{"answer":"GRAVITATION","clue":"Anziehung zwischen Körpern mit Masse.","row":6,"col":0,"dir":"h"},{"answer":"NEURON","clue":"Nervenzelle.","row":8,"col":0,"dir":"h"},{"answer":"ATOM","clue":"Grundbaustein eines chemischen Elements.","row":9,"col":7,"dir":"h"},{"answer":"MARS","clue":"Vierter Planet unseres Sonnensystems.","row":10,"col":2,"dir":"h"}]},{"id":4,"title":"Reisen & Welt","level":"Mittel","entries":[{"answer":"TOKIO","clue":"Hauptstadt Japans.","row":0,"col":1,"dir":"v"},{"answer":"DELTA","clue":"Verzweigtes Mündungsgebiet eines Flusses.","row":0,"col":4,"dir":"v"},{"answer":"KOFFER","clue":"Gepäckstück mit festem oder flexiblem Gehäuse.","row":1,"col":0,"dir":"h"},{"answer":"BAHN","clue":"Verkehrsmittel auf Schienen.","row":3,"col":8,"dir":"v"},{"answer":"OZEAN","clue":"Sehr großes zusammenhängendes Meer.","row":4,"col":1,"dir":"h"},{"answer":"NIL","clue":"Fluss, der durch Ägypten fließt.","row":4,"col":5,"dir":"v"},{"answer":"PASS","clue":"Reisedokument zur Identifikation.","row":4,"col":7,"dir":"h"},{"answer":"SAHARA","clue":"Große Trockenwüste in Nordafrika.","row":4,"col":10,"dir":"v"},{"answer":"VULKAN","clue":"Öffnung in der Erdkruste, aus der Magma austreten kann.","row":6,"col":3,"dir":"h"},{"answer":"ATLAS","clue":"Sammlung geografischer Karten.","row":6,"col":7,"dir":"v"},{"answer":"HOTEL","clue":"Gewerblicher Betrieb zur Übernachtung von Gästen.","row":8,"col":3,"dir":"h"},{"answer":"PARIS","clue":"Stadt mit dem Eiffelturm.","row":10,"col":3,"dir":"h"}]},{"id":5,"title":"Kultur & Sprache","level":"Schwer","entries":[{"answer":"ROMAN","clue":"Umfangreiche erzählende Prosadichtung.","row":0,"col":1,"dir":"h"},{"answer":"MUSEUM","clue":"Einrichtung, die Ausstellungsstücke sammelt und präsentiert.","row":0,"col":3,"dir":"v"},{"answer":"METAPHER","clue":"Sprachliches Bild durch übertragene Bedeutung.","row":0,"col":7,"dir":"v"},{"answer":"FUGE","clue":"Kontrapunktische Musikform mit wiederkehrendem Thema.","row":0,"col":9,"dir":"v"},{"answer":"SONETT","clue":"Gedichtform mit vierzehn Verszeilen.","row":2,"col":1,"dir":"v"},{"answer":"OPER","clue":"Musiktheater mit Gesang und Orchester.","row":3,"col":1,"dir":"h"},{"answer":"FABEL","clue":"Kurze lehrhafte Erzählung, oft mit sprechenden Tieren.","row":3,"col":6,"dir":"h"},{"answer":"LYRIK","clue":"Literarische Gattung, zu der Gedichte zählen.","row":3,"col":10,"dir":"v"},{"answer":"REIM","clue":"Gleichklang von Wörtern ab der betonten Silbe.","row":5,"col":0,"dir":"h"},{"answer":"SATIRE","clue":"Kunstform, die mit Spott Kritik übt.","row":5,"col":5,"dir":"v"},{"answer":"THEATER","clue":"Ort für szenische Bühnenaufführungen.","row":7,"col":1,"dir":"h"},{"answer":"ESSAY","clue":"Kürzerer erörternder Text in freier Form.","row":10,"col":5,"dir":"h"}]},{"id":6,"title":"Küche & Essen","level":"Sehr leicht","entries":[{"answer":"BANANE","clue":"Gelbe, längliche Frucht.","row":0,"col":6,"dir":"v"},{"answer":"REIS","clue":"Kleine weiße Körner, die man als Beilage kocht.","row":0,"col":8,"dir":"v"},{"answer":"TOMATE","clue":"Rote Frucht, die oft für Nudelsauce verwendet wird.","row":1,"col":3,"dir":"h"},{"answer":"KAESE","clue":"Lebensmittel aus Milch, zum Beispiel Gouda.","row":3,"col":5,"dir":"h"},{"answer":"KAROTTE","clue":"Orange Wurzel, die Hasen gern fressen.","row":4,"col":3,"dir":"v"},{"answer":"APFEL","clue":"Runde Frucht, aus der man Apfelmus machen kann.","row":5,"col":3,"dir":"h"},{"answer":"HONIG","clue":"Süße, klebrige Nahrung, die Bienen herstellen.","row":7,"col":2,"dir":"h"},{"answer":"NUDEL","clue":"Teigware, zum Beispiel Spaghetti.","row":10,"col":0,"dir":"h"}]},{"id":7,"title":"Farben & Formen","level":"Sehr leicht","entries":[{"answer":"ROT","clue":"Farbe einer typischen Stopptafel.","row":0,"col":0,"dir":"h"},{"answer":"ROSA","clue":"Helle Mischung aus Rot und Weiß.","row":0,"col":0,"dir":"v"},{"answer":"DREIECK","clue":"Form mit drei Ecken.","row":1,"col":5,"dir":"v"},{"answer":"SCHWARZ","clue":"Dunkelste Farbe.","row":2,"col":0,"dir":"h"},{"answer":"WUERFEL","clue":"Körper mit sechs quadratischen Flächen.","row":2,"col":3,"dir":"v"},{"answer":"GRUEN","clue":"Farbe von frischem Gras.","row":5,"col":2,"dir":"h"},{"answer":"GELB","clue":"Farbe einer reifen Zitrone.","row":8,"col":1,"dir":"h"},{"answer":"BLAU","clue":"Farbe eines wolkenlosen Himmels.","row":8,"col":4,"dir":"v"}]},{"id":8,"title":"Medizin & Körper","level":"Experte","entries":[{"answer":"ZILIUM","clue":"Haarähnlicher Zellfortsatz, etwa auf Atemwegsepithelien.","row":0,"col":8,"dir":"h"},{"answer":"MYELIN","clue":"Isolierende, lipidreiche Substanz um viele Nervenfasern.","row":0,"col":13,"dir":"v"},{"answer":"APOPTOSE","clue":"Regulierter, programmierter Zelltod.","row":2,"col":6,"dir":"h"},{"answer":"TACHYKARDIE","clue":"Ungewöhnlich schneller Herzschlag.","row":2,"col":10,"dir":"v"},{"answer":"HAEMATOPOESE","clue":"Fachbegriff für die Bildung von Blutzellen.","row":6,"col":5,"dir":"v"},{"answer":"DIASTOLE","clue":"Erschlaffungs- und Füllungsphase des Herzens.","row":7,"col":7,"dir":"v"},{"answer":"PERISTALTIK","clue":"Wellenförmige Muskelbewegung, die etwa den Darminhalt transportiert.","row":8,"col":4,"dir":"h"},{"answer":"INSULIN","clue":"Hormon der Betazellen der Bauchspeicheldrüse.","row":8,"col":13,"dir":"v"},{"answer":"SYNAPSE","clue":"Kontaktstelle, an der eine Nervenzelle Signale an eine andere Zelle überträgt.","row":10,"col":2,"dir":"h"},{"answer":"HISTOLOGIE","clue":"Lehre vom mikroskopischen Aufbau der Gewebe.","row":12,"col":1,"dir":"h"},{"answer":"OSMOSE","clue":"Passiver Transport von Lösungsmittel durch eine semipermeable Membran.","row":14,"col":2,"dir":"h"},{"answer":"ANAMNESE","clue":"Systematisches Erheben der gesundheitlichen Vorgeschichte.","row":17,"col":0,"dir":"h"}]},{"id":9,"title":"Philosophie & Geschichte","level":"Experte","entries":[{"answer":"DIALEKTIK","clue":"Verfahren philosophischer Auseinandersetzung mit Gegensätzen und Widersprüchen.","row":0,"col":6,"dir":"v"},{"answer":"RENAISSANCE","clue":"Europäische Epoche, deren Name Wiedergeburt bedeutet.","row":2,"col":3,"dir":"h"},{"answer":"WESTFAELISCHER","clue":"Welcher Friede beendete 1648 den Dreißigjährigen Krieg? Gesucht ist nur das Adjektiv.","row":5,"col":8,"dir":"v"},{"answer":"HEDONISMUS","clue":"Philosophische Position, nach der Lust beziehungsweise Wohlbefinden einen zentralen Wert besitzt.","row":5,"col":11,"dir":"v"},{"answer":"EPISTEMOLOGIE","clue":"Philosophische Lehre vom Wissen und seiner Begründung.","row":6,"col":13,"dir":"v"},{"answer":"APRIORI","clue":"Lateinischer Ausdruck für Erkenntnis unabhängig von Erfahrung, ohne Leerzeichen.","row":7,"col":0,"dir":"h"},{"answer":"KATEGORISCH","clue":"Wie nennt Kant einen Imperativ, der unabhängig von persönlichen Zielen gilt?","row":8,"col":6,"dir":"h"},{"answer":"STOA","clue":"Antike philosophische Schule, deren Name auf eine Säulenhalle zurückgeht.","row":9,"col":0,"dir":"v"},{"answer":"SOPHISTEN","clue":"Antike griechische Wanderlehrer, die unter anderem Rhetorik unterrichteten.","row":10,"col":5,"dir":"v"},{"answer":"ONTOLOGIE","clue":"Philosophische Lehre vom Sein als solchem.","row":11,"col":0,"dir":"h"},{"answer":"EMPIRISMUS","clue":"Erkenntnistheoretische Position, die Sinneserfahrung als wesentliche Quelle des Wissens betrachtet.","row":14,"col":2,"dir":"h"},{"answer":"HERMENEUTIK","clue":"Lehre des Verstehens und der Auslegung von Texten.","row":17,"col":4,"dir":"h"}]}];
+const navigation = document.getElementById('puzzle-links');
+const levels = ['Sehr leicht','Leicht','Mittel','Schwer','Experte'];
+const list = document.getElementById('questions');
+const status = document.getElementById('status');
+const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem('wortkreuz-v1-' + key)) ?? fallback; } catch { return fallback; } };
+const save = (key, value) => { try { localStorage.setItem('wortkreuz-v1-' + key, JSON.stringify(value)); } catch {} };
+const normalize = text => text.toUpperCase().replaceAll('Ä','AE').replaceAll('Ö','OE').replaceAll('Ü','UE').replaceAll('ẞ','SS').replaceAll('ß','SS').replace(/[^A-Z]/g,'');
+const cellKey = (entry, i) => (entry.row + (entry.dir === 'v' ? i : 0)) + ',' + (entry.col + (entry.dir === 'h' ? i : 0));
+const fieldValue = entry => entry.keys.map(key => cells[key] || '_').join('');
+let puzzle, entries, cells = {};
+
+function update(active, caret) {
+  for (const entry of entries) {
+    entry.input.removeAttribute('aria-invalid');
+    const pattern = fieldValue(entry);
+    const value = /^_+$/.test(pattern) ? '' : pattern;
+    if (entry.input.value !== value) entry.input.value = value;
+    const known = [...pattern].map((letter,i) => letter === '_' ? '' : 'Position ' + (i+1) + ': ' + letter).filter(Boolean);
+    entry.description.textContent = known.length ? 'Bekannte Buchstaben: ' + known.join(', ') + '.' : 'Noch keine Buchstaben eingetragen.';
+  }
+  if (active && typeof caret === 'number') {
+    const position = Math.min(caret, active.input.value.length);
+    active.input.setSelectionRange(position, position);
+  }
+  save('puzzle-' + puzzle.id, cells);
+  const completed = entries.every(e => fieldValue(e) === e.answer);
+  const message = completed ? 'Geschafft! Alle Antworten sind richtig.' : '';
+  if (status.textContent !== message) status.textContent = message;
+}
+function replace(entry, start, end, letters, deleting = false) {
+  const size = entry.keys.length;
+  start = Math.min(start, size);
+  end = Math.min(end, size);
+  if (deleting) {
+    for(let i = start; i < end; i++) delete cells[entry.keys[i]];
+  } else {
+    for(let i = 0; i < letters.length && start + i < size; i++) cells[entry.keys[start+i]] = letters[i];
+  }
+  update(entry, deleting ? start : Math.min(size, start + letters.length));
+}
+
+function load(index) {
+  puzzle = puzzles[index] || puzzles[0];
+  document.title = puzzle.title + ' – ' + puzzle.level + ' – Wortkreuz';
+  document.getElementById('fragen').textContent = puzzle.title + ' – ' + puzzle.level;
+  renderLinks();
+  save('selected', puzzles.indexOf(puzzle));
+  const stored = read('puzzle-' + puzzle.id, {});
+  cells = {};
+  entries = puzzle.entries.map(entry => ({...entry, keys: [...entry.answer].map((_,i) => cellKey(entry,i))}));
+  for (const entry of entries) for(const key of entry.keys) if (/^[A-Z]$/.test(stored?.[key])) cells[key] = stored[key];
+  list.replaceChildren();
+  entries.forEach((entry,index) => {
+    const li = document.createElement('li');
+    const label = document.createElement('label');
+    label.htmlFor = 'answer-' + index;
+    const questionNumber = document.createElement('span');
+    questionNumber.className = 'sr-only';
+    questionNumber.textContent = 'Frage ' + (index + 1) + ': ';
+    label.append(questionNumber, document.createTextNode(entry.clue + ' (' + entry.answer.length + ' Buchstaben)'));
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = label.htmlFor;
+    input.size = entry.answer.length;
+    input.maxLength = entry.answer.length;
+    input.autocomplete = 'off';
+    input.autocapitalize = 'characters';
+    input.spellcheck = false;
+    input.placeholder = '_'.repeat(entry.answer.length);
+    const description = document.createElement('span');
+    description.id = 'known-' + index;
+    description.className = 'sr-only';
+    input.setAttribute('aria-describedby', description.id);
+    entry.input = input;
+    entry.description = description;
+    input.addEventListener('focus', () => input.select());
+    input.addEventListener('beforeinput', event => {
+      if (!event.cancelable || event.isComposing) return;
+      const start = input.selectionStart ?? 0, end = input.selectionEnd ?? start;
+      if (event.inputType.startsWith('delete')) {
+        event.preventDefault();
+        let a = start, b = end;
+        if (a === b) {
+          if (event.inputType.includes('Backward')) a = Math.max(0, a-1);
+          else b = Math.min(entry.keys.length,b+1);
+        }
+        replace(entry,a,b,'',true);
+      } else if (event.inputType.startsWith('insert') && event.data !== null) {
+        event.preventDefault();
+        const letters = normalize(event.data);
+        if (letters) replace(entry,start,end,letters);
+      }
+    });
+    input.addEventListener('paste', event => {
+      const text = event.clipboardData?.getData('text');
+      if (typeof text !== 'string') return;
+      event.preventDefault();
+      const letters = normalize(text);
+      if (letters) replace(entry,input.selectionStart ?? 0,input.selectionEnd ?? 0,letters);
+    });
+    // Fallback for assistive-technology, autofill or browser events without beforeinput.
+    input.addEventListener('input', () => {
+      const raw = input.value.toUpperCase().replaceAll('Ä','AE').replaceAll('Ö','OE').replaceAll('Ü','UE').replaceAll('ẞ','SS').replace(/[^A-Z_]/g,'');
+      const caret = input.selectionStart ?? raw.length;
+      entry.keys.forEach((key,i) => { if (/^[A-Z]$/.test(raw[i])) cells[key] = raw[i]; else if (raw[i] === '_' || !raw.length) delete cells[key]; });
+      update(entry,caret);
+    });
+    li.append(label,input,description);
+    list.append(li);
+  });
+  update();
+}
+function renderLinks() {
+  navigation.replaceChildren();
+  for (const level of levels) {
+    const heading = document.createElement('h3');
+    heading.textContent = level;
+    const ul = document.createElement('ul');
+    for (const p of puzzles.filter(p => p.level === level)) {
+      const li = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '?raetsel=' + encodeURIComponent(p.id) + '#fragen';
+      link.textContent = p.title;
+      link.setAttribute('aria-label', p.title + ' – ' + p.level);
+      if (p.id === puzzle.id) link.setAttribute('aria-current', 'page');
+      li.append(link);
+      ul.append(li);
+    }
+    navigation.append(heading, ul);
+  }
+}
+document.getElementById('check').addEventListener('click', () => {
+  const correct = [], wrong = [], open = [];
+  entries.forEach((entry, index) => {
+    const value = fieldValue(entry);
+    const isOpen = value.includes('_');
+    const isCorrect = value === entry.answer;
+    (isOpen ? open : isCorrect ? correct : wrong).push(index + 1);
+    entry.input.removeAttribute('aria-invalid');
+    if (!isOpen && !isCorrect) entry.input.setAttribute('aria-invalid', 'true');
+    const known = [...value].map((letter,i) => letter === '_' ? '' : 'Position ' + (i+1) + ': ' + letter).filter(Boolean);
+    entry.description.textContent = (isOpen ? 'Noch offen. ' : isCorrect ? 'Richtig. ' : 'Falsch. ') + (known.length ? 'Bekannte Buchstaben: ' + known.join(', ') + '.' : 'Noch keine Buchstaben eingetragen.');
+  });
+  const result = (label, items) => label + ': ' + items.length + (items.length ? ' (' + (items.length === 1 ? 'Frage ' : 'Fragen ') + items.join(', ') + ')' : '') + '.';
+  status.textContent = correct.length === entries.length
+    ? 'Geschafft! Alle ' + entries.length + ' Antworten sind richtig.'
+    : [result('Richtig', correct), result('Falsch', wrong), result('Offen', open)].join(' ');
+});
+document.getElementById('reset').addEventListener('click', () => {
+  if (confirm('Alle Antworten dieses Rätsels löschen?')) {
+    cells = {};
+    update();
+    entries[0].input.focus();
+  }
+});
+const requested = new URLSearchParams(location.search).get('raetsel');
+const selectedIndex = requested === null ? Number(read('selected',0)) : puzzles.findIndex(p => String(p.id) === requested);
+load(selectedIndex);
+</script>
+</body>
+</html>
